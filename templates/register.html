@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regisztráció - Könyvajánló Rendszer</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { 
+            background-color: #f4f6f9; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .auth-card {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .btn-success {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-center py-5">
+{% include 'suti_tajekoztato.html' %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus text-success fs-1"></i>
+                <h3 class="fw-bold mt-2">Új fiók létrehozása</h3>
+                <p class="text-muted small">Csatlakozz és találd meg a következő kedvenc könyved</p>
+            </div>
+
+            <!-- Flash üzenetek megjelenítése (pl. foglalt e-mail vagy hiba esetén) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'danger' }} alert-dismissible fade show shadow-sm" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="card auth-card p-4 bg-white">
+                <form action="/register" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="felhasznalo_nev" class="form-label small fw-semibold">Felhasználónév</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="felhasznalo_nev" name="felhasznalo_nev" placeholder="Pl. Minta Anna" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="pelda@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="jelszo_hash" class="form-label small fw-semibold">Jelszó</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="jelszo_hash" autocomplete="new-password" name="jelszo_hash" placeholder="••••••••" minlength="8" required>
+                        </div>
+<p class="form-text mb-0">
+    A jelszó legalább 8 karakterből álljon.
+</p>
+<div class="form-check mt-2">
+    <input
+        class="form-check-input"
+        type="checkbox"
+        id="jelszo_mutatasa"
+    >
+    <label class="form-check-label small" for="jelszo_mutatasa">
+        Jelszó mutatása
+    </label>
+</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-2 mb-3 shadow-sm">
+                        <i class="bi bi-check2-circle me-1"></i> Fiók létrehozása
+                    </button>
+                </form>
+
+                <div class="text-center border-top pt-3">
+                    <span class="text-muted small">Van már fiókod? </span>
+                    <a href="/login" class="small fw-semibold text-decoration-none text-success">Bejelentkezés</a>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="/" class="text-secondary small text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i> Vissza a főoldalra
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const jelszoMezo = document.getElementById("jelszo_hash");
+    const jelszoMutatasa = document.getElementById("jelszo_mutatasa");
+
+    jelszoMutatasa.addEventListener("change", function () {
+        jelszoMezo.type = this.checked ? "text" : "password";
+    });
+</script>
+</body>
+</html>

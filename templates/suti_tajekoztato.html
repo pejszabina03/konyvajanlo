@@ -1,0 +1,55 @@
+<aside id="suti-tajekoztato"
+       class="container mt-4"
+       aria-labelledby="suti-cim"
+       hidden>
+    <div class="card border-0 shadow-sm bg-white">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-grow-1" style="flex-basis: 250px;">
+                <h2 id="suti-cim" class="h6 fw-bold">
+                    Tájékoztatás a sütikről
+                </h2>
+                <p class="small text-secondary mb-0">
+                    Az alkalmazás munkamenetsütit használ a
+                    bejelentkezés fenntartásához és az űrlapok
+                    biztonsági ellenőrzéséhez.
+                    A tájékoztató bezárását a böngésző helyi
+                    tárhelyében jegyezzük meg.
+                </p>
+            </div>
+
+            <button id="suti-bezaras"
+                    type="button"
+                    class="btn btn-primary">
+                Értem
+            </button>
+        </div>
+    </div>
+</aside>
+
+<script>
+    (() => {
+        const tajekoztato = document.getElementById("suti-tajekoztato");
+        const gomb = document.getElementById("suti-bezaras");
+        const taroloKulcs = "konyvajanlo_suti_tajekoztato_v1";
+
+        let marBezarta = false;
+
+        try {
+            marBezarta = localStorage.getItem(taroloKulcs) === "igen";
+        } catch {
+            // Tiltott helyi tárhely esetén is működjön a tájékoztató.
+        }
+
+        tajekoztato.hidden = marBezarta;
+
+        gomb.addEventListener("click", () => {
+            try {
+                localStorage.setItem(taroloKulcs, "igen");
+            } catch {
+                // Az aktuális oldalon ekkor is bezárható.
+            }
+
+            tajekoztato.hidden = true;
+        });
+    })();
+</script>

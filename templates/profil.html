@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profilom - Könyvajánló Rendszer</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { 
+            background-color: #f4f6f9; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Navigációs sáv -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <i class="bi bi-book-half me-2"></i>
+            Könyvajánló Rendszer
+        </a>
+        <div class="d-flex align-items-center">
+            {% if session.get('user_nev') %}
+                <span class="text-light me-3 small">
+                    <i class="bi bi-person-circle me-1"></i> {{ session.get('user_nev') }}
+                </span>
+                
+                <a href="{{ url_for('profil') }}" class="btn btn-outline-info btn-sm me-2">
+                    <i class="bi bi-person-vcard me-1"></i> Profilom
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i> Kijelentkezés
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Profil Statisztikák -->
+<main class="container flex-grow-1 mt-4">
+{% include 'suti_tajekoztato.html' %}
+    <h2 class="mb-5 text-center fw-bold text-dark">Saját Profilom és Statisztikáim</h2>
+    
+    <div class="row text-center justify-content-center">
+        <!-- 1. Kártya: Értékelt könyvek -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0 border-bottom border-primary border-5 h-100">
+                <div class="card-body py-5">
+                    <h5 class="card-title text-primary fw-bold mb-3">Értékelt könyvek</h5>
+                    <p class="display-3 fw-bold text-dark">{{ ertekelt_db }}</p>
+                    <p class="text-muted mb-0">darab könyv</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 2. Kártya: Átlagos pontszám -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0 border-bottom border-success border-5 h-100">
+                <div class="card-body py-5">
+                    <h5 class="card-title text-success fw-bold mb-3">Átlagos értékelés</h5>
+                    <p class="display-3 fw-bold text-dark">{{ atlag }}</p>
+                    <p class="text-muted mb-0">csillag</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3. Kártya: Kedvenc műfaj -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0 border-bottom border-warning border-5 h-100">
+                <div class="card-body py-5">
+                    <h5 class="card-title text-warning fw-bold mb-3">Legtöbbször értékelt műfaj</h5>
+                    <p class="display-5 mt-4 mb-3 fw-bold text-dark text-uppercase">{{ kedvenc_mufaj }}</p>
+                    <p class="text-muted mb-0">kategória</p>
+                </div>
+            </div>
+        </div>
+    </div>
+        <section class="card shadow-sm border-0 mt-4 mb-4"
+             aria-labelledby="ertekelt-konyvek-cim">
+        <div class="card-body p-4">
+            <h3 id="ertekelt-konyvek-cim" class="h4 fw-bold mb-4">
+                Korábban értékelt könyveim
+            </h3>
+
+            {% if ertekelt_konyvek %}
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <caption class="visually-hidden">
+                            Saját értékeléseim könyvcím szerint rendezve.
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Könyvcím</th>
+                                <th scope="col">Szerző</th>
+                                <th scope="col">Műfaj</th>
+                                <th scope="col">Értékelésem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for book in ertekelt_konyvek %}
+                                <tr>
+                                    <td class="fw-semibold">
+    <a href="{{ url_for('konyv_adatlap', konyv_id=book.konyv_id) }}"
+       class="text-dark">
+        {{ book.cim }}
+    </a>
+</td>
+                                    <td>{{ book.szerzo }}</td>
+                                    <td>{{ book.mufaj or "Nincs megadva" }}</td>
+                                    <td class="text-nowrap">
+                                        <span class="text-warning"
+                                              aria-hidden="true">
+                                            {% for pont in range(book.ertekeles) %}
+                                                <i class="bi bi-star-fill"></i>
+                                            {% endfor %}
+                                        </span>
+                                        <span class="ms-2">
+                                            {{ book.ertekeles }}/5
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0" role="status">
+                    Még nem értékeltél könyvet.
+                    A főoldalon értékeld az általad olvasott könyveket,
+                    és itt megjelennek a pontszámaid.
+                </p>
+            {% endif %}
+        </div>
+    </section>
+    <div class="text-center mt-5">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg px-4 rounded-pill shadow-sm">
+            <i class="bi bi-arrow-left me-2"></i> Vissza a könyvekhez
+        </a>
+    </div>
+</main>
+
+<footer class="bg-white border-top py-4 mt-auto text-center text-muted small mt-5">
+    <div class="container">
+        <p class="mb-0">&copy; 2026 Pej Szabina | Széchenyi István Egyetem - Gazdaságinformatikus BSc</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
